@@ -1,20 +1,12 @@
 ---
-import LayoutBasic from '../layouts/LayoutBasic.astro';
-
-import IndexSeccion1 from '../components/index/Secciones/IndexSeccion1.jsx';
-import IndexSeccion2 from '../components/index/Secciones/IndexSeccion2.jsx';
-
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../components/dashboard/shell/DashboardFoundationApp';
 ---
 
-<LayoutBasic title="Abraham Domínguez | Creative Full-Stack Engineer & Technical Artist" showFooter={true}>
-
-
-
-
-
-    <IndexSeccion1 client:load transition:persist />
-    <IndexSeccion2 transition:persist client:only/>
-
-
-</LayoutBasic>
+<DashboardLayout
+  title="Executive Overview | Enterprise Analytics Suite"
+  description="Executive dashboard foundation for a premium enterprise analytics demo."
+>
+  <DashboardFoundationApp client:load />
+</DashboardLayout>
 

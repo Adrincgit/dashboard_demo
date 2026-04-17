@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Executive Overview | Enterprise Analytics Suite"
+  description="Dedicated route for the executive overview dashboard foundation."
+>
+  <DashboardFoundationApp client:load />
+</DashboardLayout>

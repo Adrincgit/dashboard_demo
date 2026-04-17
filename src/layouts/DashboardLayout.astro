@@ -1,0 +1,202 @@
+---
+import { ViewTransitions } from 'astro:transitions';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Premium enterprise dashboard demo built with Astro and React.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <ViewTransitions />
+  </head>
+  <body class="dashboard-body">
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: 'Inter';
+    src:
+      url('/fonts/InterVariable.woff2') format('woff2'),
+      url('/fonts/InterVariable.ttf') format('truetype');
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: dark;
+
+    --dashboard-bg: #07111f;
+    --dashboard-bg-2: #0d1a2f;
+    --dashboard-surface: rgba(9, 21, 39, 0.78);
+    --dashboard-surface-strong: rgba(11, 27, 48, 0.92);
+    --dashboard-surface-soft: rgba(13, 30, 54, 0.7);
+    --dashboard-border: rgba(145, 176, 255, 0.16);
+    --dashboard-border-strong: rgba(118, 170, 255, 0.3);
+    --dashboard-text: #f3f7ff;
+    --dashboard-text-soft: #b4c3dd;
+    --dashboard-text-muted: #7384a3;
+    --dashboard-accent: #68a5ff;
+    --dashboard-accent-2: #39d0c7;
+    --dashboard-accent-3: #7f7cff;
+    --dashboard-positive: #39d98a;
+    --dashboard-warning: #ffbf69;
+    --dashboard-danger: #ff7f96;
+    --dashboard-shadow: 0 24px 80px rgba(2, 9, 20, 0.42);
+    --dashboard-radius-xl: 28px;
+    --dashboard-radius-lg: 22px;
+    --dashboard-radius-md: 18px;
+    --dashboard-radius-sm: 14px;
+    --dashboard-shell-max: 1600px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background:
+      radial-gradient(circle at top left, rgba(92, 129, 255, 0.18), transparent 32%),
+      radial-gradient(circle at top right, rgba(57, 208, 199, 0.14), transparent 26%),
+      linear-gradient(180deg, var(--dashboard-bg) 0%, var(--dashboard-bg-2) 100%);
+    color: var(--dashboard-text);
+    font-family: 'Inter', sans-serif;
+  }
+
+  body.dashboard-body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--dashboard-text);
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(104, 165, 255, 0.14), transparent 25%),
+      radial-gradient(circle at 100% 0%, rgba(57, 208, 199, 0.12), transparent 20%),
+      linear-gradient(180deg, rgba(5, 12, 24, 0.96) 0%, rgba(8, 18, 33, 0.98) 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  ::selection {
+    color: var(--dashboard-text);
+    background: rgba(104, 165, 255, 0.32);
+  }
+
+  .dashboard-surface {
+    border: 1px solid var(--dashboard-border);
+    border-radius: var(--dashboard-radius-lg);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
+      var(--dashboard-surface);
+    box-shadow: var(--dashboard-shadow);
+    backdrop-filter: blur(18px);
+  }
+
+  .dashboard-surface-soft {
+    border: 1px solid rgba(145, 176, 255, 0.1);
+    border-radius: var(--dashboard-radius-md);
+    background: var(--dashboard-surface-soft);
+    backdrop-filter: blur(14px);
+  }
+
+  .dashboard-label {
+    color: var(--dashboard-text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .dashboard-stat-value {
+    color: var(--dashboard-text);
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .dashboard-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid rgba(145, 176, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.5rem 0.9rem;
+    color: var(--dashboard-text-soft);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .dashboard-chip[data-active='true'] {
+    border-color: rgba(104, 165, 255, 0.34);
+    background: rgba(104, 165, 255, 0.14);
+    color: var(--dashboard-text);
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.35s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(root) {
+    animation-name: dashboard-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: dashboard-fade-in;
+  }
+
+  @keyframes dashboard-fade-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes dashboard-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

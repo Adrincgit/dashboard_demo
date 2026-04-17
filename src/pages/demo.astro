@@ -1,8 +1,11 @@
 ---
-import LayoutDemo from '../layouts/LayoutDemo.astro';
-import DemoInteractivo from '../components/demo/DemoInteractivo.jsx';
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../components/dashboard/shell/DashboardFoundationApp';
 ---
 
-<LayoutDemo title="NetHive - Demo Interactiva">
-    <DemoInteractivo transition:persist client:only="react"/>
-</LayoutDemo>
+<DashboardLayout
+  title="Dashboard Demo | Enterprise Analytics Suite"
+  description="Dashboard-first demo route aligned with the new enterprise analytics direction."
+>
+  <DashboardFoundationApp client:load />
+</DashboardLayout>

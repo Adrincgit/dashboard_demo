@@ -1,329 +1,205 @@
-# Portafolio Abraham Domínguez - Copilot Instructions
+# Copilot Instructions - Demo de Dashboards Enterprise
 
 ## Contexto del Proyecto
 
-Este es un **portafolio web personal** para Abraham Domínguez (Creative Full-Stack Engineer / Technical Artist). El proyecto está construido sobre la base de "NetHive", adaptándose para mostrar:
-- Perfil profesional híbrido (código + 3D + música + IA)
-- Proyectos destacados (Botia, NetHive, Taller Alex, sitios web)
-- Habilidades técnicas y creativas
-- Timeline de experiencia
-- Case studies interactivos
+Este proyecto ya no debe tratarse como un portafolio personal tradicional ni como un SaaS completo. A partir de ahora, su objetivo es convertirse en una **demo premium de dashboards enterprise** para portafolio profesional.
 
-**Objetivo**: Crear un portafolio **impresionante y profesional** que demuestre capacidad técnica avanzada.
+La demo será una muestra curada de capacidades en:
+- visualizacion de datos
+- business intelligence
+- analytics UX
+- frontend architecture con Astro + React
+- interfaces de producto con calidad enterprise
 
-## Arquitectura del Proyecto
+La data sera **simulada y hardcodeada**. No se debe asumir backend real, autenticacion, settings, reportes descargables ni modulos administrativos completos.
 
-### Stack Principal
-- **Framework**: Astro 5.x con integración de React 18
-- **Estilos**: Tailwind CSS + CSS Modules (`.module.css`)
-- **Internacionalización**: Sistema custom con nanostores (NO usar astro:i18n)
-- **Animaciones**: GSAP + Lenis + Framer Motion + Rive + React Three Fiber
-- **Estado**: Nanostores para estado global compartido entre Astro y React
+## Norte del Producto
 
-### Estructura Clave
-```
-src/
-├── pages/          # Rutas Astro (index, contacto, 404) - lowercase
-├── layouts/        # LayoutBasic.astro (principal), Layout.astro
-├── components/
-│   ├── index/      # 8 secciones portafolio (IndexSeccion1-8.jsx)
-│   │   ├── Secciones/     # Componentes React (PascalCase)
-│   │   └── css/           # CSS Modules (camelCase)
-│   ├── react_components/  # NavBar, FormContacto (componentes globales)
-│   └── global/     # Footer, animaciones compartidas
-├── data/
-│   ├── translations.js  # Diccionario es/en (~1200 líneas)
-│   ├── signals.jsx      # LangContext con localStorage
-│   └── variables.js     # Nanostores atoms (isEnglish, selectedCountry)
-└── public/
-    ├── fonts/      # Inter, OpenSans, Catamaran, OldPress
-    ├── image/      # Assets organizados por carpetas
-    ├── models/     # Modelos 3D para Three.js
-    └── rive/       # Animaciones .riv
-```
+La experiencia debe sentirse como una **suite conectada de dashboards**, no como un SaaS incompleto.
 
-## Patrones Específicos del Proyecto
+El objetivo es demostrar:
+- dominio de composicion visual para dashboards
+- criterio de producto en interfaces analiticas
+- consistencia entre modulos
+- capacidad para construir vistas complejas, creibles y elegantes
 
-### 1. Internacionalización (i18n)
-**NO uses `astro:i18n`**. El proyecto usa un sistema custom:
+Cada dashboard puede tener un acento propio, pero todos deben compartir una misma identidad visual base.
 
-```jsx
-// En componentes React
-import { useLang } from '../../data/signals';
-const { t, changeLang, lang } = useLang();
-// Usar: t.navbar.inicio, t.home.soluciones.solutionsTitle
+## Lo Que Si Debe Existir
 
-// Nanostores para componentes Astro
-import { isEnglish } from '../../data/variables';
-import { useStore } from '@nanostores/react';
-const ingles = useStore(isEnglish);
-```
+- dashboards especializados
+- KPIs
+- charts
+- tablas analiticas
+- rankings
+- insights panels
+- filtros globales
+- microinteracciones refinadas
+- narrativa analitica visual
 
-- **Traducción**: Editar `src/data/translations.js` (estructura anidada es/en)
-- **Persistencia**: Lang guardado en `localStorage` vía `signals.jsx`
-- **Patrón**: Todos los textos UI vienen de `translations.js`, NO hardcodear strings
+## Lo Que No Debe Existir
 
-### 2. CSS Modules + Tailwind
-**Convención estricta**: CSS Modules para componentes, Tailwind para utilidades
+No agregar modulos o pantallas solo para aparentar alcance.
 
-```jsx
-import styles from './componentName.module.css';
-// Usar: className={styles.container}, NO className="container"
-```
+Evitar incluir:
+- Settings
+- Reports
+- Alerts
+- Forecasting como modulo separado
+- Segments como modulo aislado
+- Users
+- Billing
+- Integrations
+- Admin panels genericos
 
-- **Demo section**: Todos los estilos en `src/components/demo/css/`
-- **Index sections**: `src/components/index/css/indexSeccionN.module.css`
-- Tailwind solo para spacing/grid/flex, NO para componentes complejos
+Si una idea no vive claramente dentro de un dashboard, probablemente esta fuera de alcance.
 
-### 3. Integración Astro-React
-**Patrón crítico**: Componentes React requieren directivas específicas
+## Dashboards Objetivo
 
-```astro
-<!-- SIEMPRE incluir client:only para interactividad -->
-<IndexSeccion1 transition:persist client:only/>
-<RouterLinks transition:persist client:only />
+La suite puede incluir vistas como:
+- Executive Overview
+- Sales Analytics
+- Marketing Analytics
+- E-commerce Intelligence
+- Content Performance
+- Financial Insights
+- Customer Insights
+- Operations Metrics
+- AI Predictions
 
-<!-- transition:persist mantiene estado en navegación -->
-<LangWrapper transition:persist client:only>
-```
+Cada dashboard debe responder una pregunta concreta del negocio. No construir pantallas llenas de charts sin historia.
 
-- `client:only`: Hidratar solo en cliente (para nanostores)
-- `transition:persist`: Mantener estado entre page transitions
-- **NO omitir** estas directivas o perderás estado/interactividad
+## Principios de UX y Diseño
 
-### 4. Arquitectura de Páginas Astro
-**Patrón crítico**: Las páginas `.astro` son contenedores que importan secciones React:
+- Debe sentirse premium, sobrio y creible para clientes enterprise.
+- Debe verse superior a una demo comun o template generico.
+- No repetir exactamente la misma composicion en todas las vistas.
+- Mantener una identidad base consistente y usar variaciones por modulo solo como acento.
+- Los filtros globales deben impactar multiples widgets de forma visible.
+- Los KPIs deben mostrar contexto y comparacion contra periodo anterior.
+- Tablas, listas y rankings deben estar tan cuidados como las graficas.
+- Evitar espacios muertos excesivos.
+- Priorizar claridad, densidad util y jerarquia visual.
 
-```astro
----
-import LayoutBasic from '../layouts/LayoutBasic.astro';
-import IndexSeccion1 from '../components/index/Secciones/IndexSeccion1.jsx';
----
+## Enfoque Visual Recomendado
 
-<LayoutBasic title="Título SEO">
-  <IndexSeccion1 transition:persist client:only/>
-  <IndexSeccion2 transition:persist client:only/>
-  {/* ... más secciones */}
-</LayoutBasic>
-```
+- base oscura o hibrida dark/light muy refinada
+- sidebar elegante solo con dashboards
+- topbar global con filtros utiles
+- cards limpias con bordes sutiles
+- sombras suaves
+- tipografia moderna y fuerte
+- acentos controlados
+- animaciones discretas pero sofisticadas
 
-**Flujo de datos**: Página Astro → Layout → Secciones React → CSS Modules
+No usar colores estridentes sin razon ni estilos que rompan la coherencia del producto.
 
-### 5. Assets y Recursos
-```
-public/
-├── fonts/          # Inter, OpenSans, Catamaran, OldPress (preload en Layout)
-├── image/          # backgrounds/, companies/, logos/, testimonials/
-├── rive/           # 404.riv para animaciones
-└── models/         # Modelos 3D (React Three Fiber)
-```
+## Stack del Proyecto
 
-**Importante**: Referencias en CSS como `url('/fonts/Inter.ttf')` (root relativo)
+- **Framework principal**: Astro 5.x
+- **UI interactiva**: React 18
+- **Lenguaje**: TypeScript cuando aplique en componentes nuevos o refactors
+- **Estilos**: Tailwind CSS
 
-## Comandos de Desarrollo
+## Librerias Prioritarias
 
-```bash
-npm run dev      # Dev server localhost:4321
-npm run build    # astro check && astro build
-npm run preview  # Preview build localmente
-```
+Usar primero lo que ya existe en el proyecto o lo que mejor sirva para una experiencia premium y consistente.
 
-**NO ejecutar** `astro add` sin confirmar - integraciones ya configuradas
+### UI
+- Tailwind CSS
+- `clsx`
+- `tailwind-merge`
+- `lucide-react`
+- `class-variance-authority` si ayuda a estandarizar variantes
 
-## Convenciones de Código
+### Charts
+- `recharts` para la mayoria de visualizaciones comunes
+- `@tanstack/react-table` para tablas analiticas
 
-### Estructura de Componentes React
-```jsx
-// 1. Imports: React → third-party → local data → estilos
-import React, { useState } from "react";
-import { useStore } from '@nanostores/react';
-import { isEnglish } from '../../data/variables';
-import styles from './component.module.css';
+### Motion
+- `framer-motion` para entradas, hover, cambios de estado y detalles premium
 
-// 2. Component con useState primero
-const Component = () => {
-  const ingles = useStore(isEnglish);
-  const [state, setState] = useState();
-  
-  // 3. useEffect después de state
-  useEffect(() => { ... }, []);
-  
-  return <div className={styles.container}>...</div>;
-};
-```
+## Regla de Oro de Implementacion
 
-### Nomenclatura
-- **Componentes React**: PascalCase (`DemoInteractivo.jsx`)
-- *Librerías de Animación y UI
+Construir como si fuera un producto real de analytics, pero **limitado intencionalmente al universo de dashboards**.
 
-### Lenis (Smooth Scroll) - CRÍTICO
-```jsx
-// Inicializar en Layout.astro o componente wrapper global
-import Lenis from '@studio-freight/lenis';
+Eso significa:
+- si algo mejora la calidad del dashboard, si entra
+- si algo expande el producto hacia un SaaS ficticio, no entra
 
-const lenis = new Lenis({
-  duration: 1.2,
-  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-  smooth: true
-});
+## Estructura Real del Repo
 
-function raf(time) {
-  lenis.raf(time);
-  requestAnimationFrame(raf);
-}
-requestAnimationFrame(raf);
-```
+Referencias actuales utiles:
+- `src/pages/index.astro`
+- `src/pages/demo.astro`
+- `src/pages/contacto.astro`
+- `src/layouts/LayoutDemo.astro`
+- `src/layouts/LayoutBasic.astro`
+- `src/components/`
 
-### Framer Motion (Animaciones React)
-```jsx
-impPaleta de Colores del Portafolio
+Antes de crear nuevas piezas, revisar si conviene reutilizar layouts, wrappers o componentes globales existentes.
 
-### Opción Principal: "Midnight Studio"
-```css
-:root {
-  --primary-color: #0A0E27;      /* Azul oscuro profundo */
-  --secondary-color: #6366F1;    /* Índigo vibrante */
-  --accent-creative: #EC4899;    /* Rosa magenta - creatividad */
-  --accent-tech: #8B5CF6;        /* Violeta - tech/IA */
-  --text-primary: #F8FAFC;       /* Blanco suave */
-  --text-secondary: #64748B;     /* Gris medio */
-}
-```Instalación de Nuevas Librerías (Roadmap)
+## Convenciones de Implementacion
 
-```bash
-# Animaciones esenciales
-npm install @studio-freight/lenis framer-motion
+### Arquitectura de Paginas
+- Astro debe encargarse de estructura de pagina, layout y composicion general.
+- React debe encargarse de widgets interactivos, tablas, charts y filtros conectados.
+- Mantener separacion clara entre layout, secciones y widgets.
 
-# Efectos visuales
-npm install react-parallax-tilt lucide-react
+### Datos
+- La data puede ser hardcodeada, pero debe verse plausible y estar estructurada.
+- Preferir mocks consistentes por dominio en lugar de arrays sueltos sin contexto.
+- Mantener relaciones entre metricas para que los dashboards se sientan creibles.
+- Si se agregan datasets, organizarlos por modulo o caso de uso.
 
-# Partículas (opcional)
-npm install @tsparticles/react @tsparticles/slim
-```estructura anidada es/en)
-- **Nueva sección portafolio**: Copiar patrón `IndexSeccionN.jsx` + CSS module correspondiente
-- **Modificar sección existente**: Componente en `src/components/index/Secciones/`, estilos en `src/components/index/css/`
-- **Variables CSS globales**: Editar `:root` en `src/layouts/LayoutBasic.astro`
-- **Cambiar colores**: Actualizar variables CSS en LayoutBasic (NO hardcodear en componentes)
-- **Assets**: Todo en `public/` con referencias root-relative: `url('/fonts/Inter.ttf')`
+### Diseño de Componentes
+- Crear componentes reutilizables para cards, metricas, headers de widgets, estados vacios y tablas.
+- Evitar duplicar patrones visuales con pequeñas variaciones manuales.
+- Las props deben representar intencion de negocio, no solo estilos.
 
-## Perfil del Proyecto
+### Navegacion
+- La navegacion principal debe contener solo dashboards.
+- No agregar menus que prometan funcionalidades inexistentes.
+- La demo debe comunicar foco y especializacion.
 
-**Desarrollador**: Abraham Domínguez  
-**Rol**: Creative Full-Stack Engineer / Technical Artist  
-**Stack único**: Código + 3D + Música + IA + Diseño  
-**Objetivo**: Portafolio que demuestre versatilidad extrema y capacidad técnica avanzada
-### Críticos (Rompen funcionalidad)
-- ❌ **NO olvidar** `client:only` en componentes React con nanostores
-- ❌ **NO omitir** `transition:persist` si el componente mantiene estado
-- ❌ **NO usar** `className="text-blue-500"` en componentes con CSS modules
-- ❌ **NO crear** archivos `.css` comunes - usar `.module.css` SIEMPRE
-- ❌ **NO modificar** `astro.config.mjs` sin verificar builds
+### Charts y Widgets
+- Cada grafica debe responder una pregunta clara.
+- Combinar KPIs, charts grandes, comparativos, tablas, rankings e insights.
+- No saturar una vista con widgets sin relacion narrativa.
 
-### Mejores Prácticas
-- ❌ No hardcodear textos - siempre desde `translations.js`
-- ❌ No mezclar español/inglés en código - UI bilingüe, code en inglés
-- ❌ No usar Tailwind para componentes complejos - solo utilidades (spacing, grid)
-- ❌ No ignorar el orden de imports: React → third-party → local → estilos
-- ❌ No crear routes Astro adicionales sin necesidad - mantener estructura simples animados + iconos
-3. **IndexSeccion3** - Proyectos Destacados ("The Lab") - Bento Grid + Tilt cards
-4. **IndexSeccion4** - Tech Stack ("The Arsenal") - Skills animados + Marquee
-5. **IndexSeccion5** - Case Studies ("Deep Dive") - Tabs interactivos + code snippets
-6. **IndexSeccion6** - Creative Side ("Beyond Code") - Galería multimedia + audio player
-7. **IndexSeccion7** - Timeline ("The Journey") - Línea temporal interactiva
-8. **IndexSeccion8** - Contacto ("Let's Create") - Formulario + CTA emocional
+### Motion
+- Usar animacion con moderacion y criterio.
+- Priorizar transiciones de entrada, hover states, cambios de tabs, filtros y feedback visual.
+- Evitar animaciones decorativas que resten seriedad al producto.
 
-## Notas de Implementación
+## Criterios de Calidad
 
-1. **Pages Astro**: SIEMPRE usan `LayoutBasic.astro` como wrapper principal
-2. **Secciones React**: Todas llevan `transition:persist client:only` en la página Astro
-3. **Forms**: `FormContacto.jsx` usa Nodemailer (configuración en `variables.js`)
-4. **Responsive**: Breakpoints en CSS modules (NO Tailwind para layout complejo), mobile-first
-5. **Fonts**: Todas con `font-display: swap` (performance)
-6. **View Transitions**: Configuradas en `LayoutBasic.astro` con animaciones custom
->
-  <ProjectCard />
-</motion.div>
+Toda nueva implementacion debe cumplir con esto:
+- verse como software enterprise premium
+- ser coherente con el resto de la suite
+- tener composicion clara
+- sentirse util y no solo decorativa
+- funcionar bien en desktop y mobile
+- evitar elementos placeholder sin proposito real
 
-// Stagger para listas
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 }
-  }
-};
-```
+## Guardrails Para Copilot
 
-### GSAP + ScrollTrigger
-```jsx
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-gsap.registerPlugin(ScrollTrigger);
+- No proponer features de SaaS fuera del alcance de dashboards.
+- No rellenar la navegacion con modulos falsos.
+- No convertir la demo en dashboard admin generico.
+- No usar texto lorem ipsum si se puede usar copy creible orientado a negocio.
+- No agregar complejidad tecnica innecesaria para simular profundidad.
+- No romper la identidad visual entre dashboards.
 
-// Parallax y animaciones por scroll
-gsap.to('.element', {
-  y: 200,
-  scrollTrigger: {
-    trigger: '.section',
-    start: 'top top',
-    end: 'bottom top',
-    scrub: true
-  }
-});
-```
+## Preferencias de Desarrollo
 
-### React Three Fiber + Drei
-```jsx
-// Para visualizaciones 3D (modelos en public/models/)
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Environment } from '@react-three/drei';
-```
+- Favorecer componentes claros, reutilizables y faciles de escalar.
+- Priorizar legibilidad visual y consistencia de espaciado.
+- Mantener naming semantico basado en dominio analitico.
+- Si hay que elegir entre mas features o mejor acabado visual, priorizar mejor acabado visual.
 
-### React Tilt (Efecto 3D en Cards)
-```jsx
-import Tilt from 'react-parallax-tilt';
+## Resultado Esperado
 
-<Tilt tiltMaxAngleX={10} tiltMaxAngleY={10} scale={1.05}>
-  <ProjectCard />
-</Tilt>
-```
+El producto final debe percibirse como una **suite especializada de dashboards premium** dentro de un portafolio profesional, no como un SaaS a medio construir.
 
-### Rive Animations
-```jsx
-import { useRive } from '@rive-app/react-canvas';
-// Archivos .riv en public/rive/
-```
-
-### Lucide Icons
-```jsx
-import { Code2, Palette, Music, Brain } from 'lucide-react';
-// Usar con Framer Motion para animaciones de iconos
-### Rive Animations
-```jsx
-import { useRive } from '@rive-app/react-canvas';
-// Archivos .riv en public/rive/
-```
-
-## Notas de Implementación
-
-1. **Pages Astro**: Siempre usan `LayoutBasic` o `Layout` wrapper
-2. **Client-side routing**: React Router en componentes, Astro routing para pages
-3. **Forms**: `FormContacto.jsx` usa Nodemailer backend (ver variables.js para config)
-4. **Responsive**: Breakpoints en CSS modules (no Tailwind), mobile-first
-5. **Fonts**: Todas con `font-display: swap` (performance)
-
-## Errores Comunes a Evitar
-
-- ❌ No usar `className="text-blue-500"` en componentes con CSS modules
-- ❌ No olvidar `client:only` en componentes React con nanostores
-- ❌ No mezclar español/inglés en código - UI bilingüe, code en inglés
-- ❌ No hardcodear textos - siempre desde `translations.js`
-- ❌ No crear archivos `.css` comunes - usar `.module.css` obligatorio
-- ❌ No modificar `astro.config.mjs` sin verificar builds
-
-## Referencias Rápidas
-
-- **Añadir traducción**: Editar `src/data/translations.js` (ambos idiomas)
-- **Nueva sección index**: Copiar patrón `IndexSeccionN.jsx` + CSS module
-- **Modificar demo**: Estado en `DemoInteractivo.jsx`, pasar como props
-- **Estilos globales**: `src/layouts/Layout.astro` (CSS variables en `:root`)
+Cada decision de UI, arquitectura y contenido debe reforzar esa idea.
