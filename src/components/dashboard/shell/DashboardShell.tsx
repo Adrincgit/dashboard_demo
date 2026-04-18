@@ -11,6 +11,7 @@ import {
   Menu,
   Megaphone,
   Moon,
+  Map,
   Search,
   ShoppingCart,
   Sun,
@@ -33,6 +34,7 @@ const moduleIcons = {
   'inventory-metrics': ShoppingCart,
   'content-performance': MonitorPlay,
   'operations-metrics': Activity,
+  'territorial-intelligence': Map,
 };
 
 export default function DashboardShell({

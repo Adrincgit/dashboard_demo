@@ -9,7 +9,8 @@ export type DashboardModuleKey =
   | 'financial-insights'
   | 'inventory-metrics'
   | 'content-performance'
-  | 'operations-metrics';
+  | 'operations-metrics'
+  | 'territorial-intelligence';
 
 export interface FilterState {
   range: RangeKey;
@@ -978,6 +979,121 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
       subtitle: 'Lectura rapida de carga operativa.',
     },
   },
+  'territorial-intelligence': {
+    title: 'Inteligencia Territorial',
+    subtitle: 'Lectura geografica de cobertura, revenue regional y friccion operativa por estado.',
+    bannerGradient: 'linear-gradient(90deg, #0f766e 0%, #155eef 58%, #1d4ed8 100%)',
+    accentTag: 'Geographic intelligence',
+    metrics: [
+      { label: 'Cobertura estatal', value: 91.4, delta: 2.1, format: 'percent', note: 'Presencia operativa' },
+      { label: 'Ingreso regional', value: 3820000, delta: 11.8, format: 'currency', note: 'Ultimos 30 dias' },
+      { label: 'Crecimiento YoY', value: 14.8, delta: 1.6, format: 'percent', note: 'Comparativo anual' },
+      { label: 'Riesgo logistico', value: 18.6, delta: -2.4, format: 'percent', note: 'Estados en alerta' },
+    ],
+    trendSeries: {
+      '7D': [
+        { label: 'Lun', revenue: 68, target: 62 },
+        { label: 'Mar', revenue: 71, target: 64 },
+        { label: 'Mie', revenue: 69, target: 65 },
+        { label: 'Jue', revenue: 74, target: 66 },
+        { label: 'Vie', revenue: 79, target: 69 },
+        { label: 'Sab', revenue: 76, target: 68 },
+        { label: 'Dom', revenue: 81, target: 70 },
+      ],
+      '30D': [
+        { label: 'Ene', revenue: 126, target: 118 },
+        { label: 'Feb', revenue: 132, target: 121 },
+        { label: 'Mar', revenue: 138, target: 124 },
+        { label: 'Abr', revenue: 151, target: 132 },
+        { label: 'May', revenue: 163, target: 140 },
+        { label: 'Jun', revenue: 171, target: 146 },
+      ],
+      '90D': [
+        { label: 'Q1', revenue: 372, target: 341 },
+        { label: 'Q2', revenue: 404, target: 362 },
+        { label: 'Q3', revenue: 438, target: 389 },
+        { label: 'Q4', revenue: 466, target: 414 },
+      ],
+    },
+    funnel: [
+      { stage: 'Cobertura', value: 32 },
+      { stage: 'Corredores', value: 18 },
+      { stage: 'Hubs', value: 10 },
+      { stage: 'Alertas', value: 6 },
+      { stage: 'Criticas', value: 3 },
+    ],
+    goals: [
+      { label: 'Cobertura', value: 91, fill: '#155eef' },
+      { label: 'Crecimiento', value: 78, fill: '#0f766e' },
+      { label: 'Resiliencia', value: 66, fill: '#f59e0b' },
+    ],
+    performers: [
+      { name: 'Nuevo León', amount: 486000, quota: 530000, initials: 'NL' },
+      { name: 'Jalisco', amount: 452000, quota: 500000, initials: 'JA' },
+      { name: 'Ciudad de Mexico', amount: 434000, quota: 490000, initials: 'CM' },
+      { name: 'Estado de Mexico', amount: 401000, quota: 460000, initials: 'EM' },
+      { name: 'Queretaro', amount: 286000, quota: 330000, initials: 'QT' },
+    ],
+    categories: [
+      { label: 'Norte', value: 31, fill: '#155eef' },
+      { label: 'Bajio', value: 27, fill: '#0f766e' },
+      { label: 'Centro', value: 24, fill: '#7c5cff' },
+      { label: 'Sureste', value: 18, fill: '#f59e0b' },
+    ],
+    summary: {
+      title: 'Resumen territorial',
+      subtitle: 'Lectura compacta de cobertura y riesgo por estado.',
+      builders: [
+        {
+          label: 'Mejor plaza',
+          icon: 'trophy',
+          getValue: ({ performers }) => performers[0]?.name ?? 'Sin datos',
+        },
+        {
+          label: 'Cobertura activa',
+          icon: 'target',
+          getValue: ({ metrics }) => `${Math.round(metrics[0]?.value ?? 0)}%`,
+        },
+        {
+          label: 'Corredor fuerte',
+          icon: 'briefcase',
+          getValue: ({ filters }) => (filters.industry === 'retail' ? 'Centro-Bajio' : 'Frontera norte'),
+        },
+        {
+          label: 'Senal critica',
+          icon: 'alert',
+          getValue: ({ filters }) => (filters.segment === 'enterprise' ? 'Capacidad urbana' : 'Cobertura desigual'),
+        },
+      ],
+    },
+    trendPanel: {
+      title: 'Pulso regional',
+      subtitle: 'Comportamiento consolidado frente a referencia esperada.',
+      tag: 'Territorio',
+      accentColor: '#155eef',
+      targetColor: '#7dd3fc',
+    },
+    funnelPanel: {
+      title: 'Cobertura por capas',
+      subtitle: 'Estados, corredores, hubs y alertas.',
+    },
+    goalsPanel: {
+      title: 'Objetivos geograficos',
+      subtitle: 'Cobertura, crecimiento y resiliencia.',
+    },
+    performersPanel: {
+      title: 'Estados lideres',
+      subtitle: 'Plazas con mayor revenue consolidado.',
+    },
+    categoryPanel: {
+      title: 'Mix por corredor',
+      subtitle: 'Participacion relativa por macrozona.',
+    },
+    distributionPanel: {
+      title: 'Distribucion nacional',
+      subtitle: 'Balance territorial del negocio.',
+    },
+  },
 };
 
 const regionModifiers: Record<RegionKey, { scale: number; delta: number; subtitle: string }> = {
@@ -1089,6 +1205,12 @@ export const dashboardModules: DashboardNavGroup[] = [
         label: 'Centro de Operaciones',
         description: 'SLA, incidentes y capacidad operativa',
         href: '/dashboards/operations-metrics',
+      },
+      {
+        key: 'territorial-intelligence',
+        label: 'Inteligencia Territorial',
+        description: 'Mapa de Mexico, cobertura y oportunidad por estado',
+        href: '/dashboards/inteligencia-territorial',
       },
     ],
   },

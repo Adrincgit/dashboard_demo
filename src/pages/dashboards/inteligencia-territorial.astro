@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Inteligencia Territorial | Suite de Dashboards"
+  description="Dashboard geografico con mapa de Mexico, cobertura regional y oportunidad por estado."
+>
+  <DashboardFoundationApp currentDashboard="territorial-intelligence" client:load transition:persist />
+</DashboardLayout>

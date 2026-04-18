@@ -6,6 +6,7 @@ import {
   GraphChart,
   HeatmapChart,
   LineChart,
+  MapChart,
   PieChart,
   SankeyChart,
   ScatterChart,
@@ -13,12 +14,14 @@ import {
 } from 'echarts/charts';
 import {
   CalendarComponent,
+  GeoComponent,
   GridComponent,
   LegendComponent,
   TitleComponent,
   TooltipComponent,
   VisualMapComponent,
 } from 'echarts/components';
+import { LabelLayout, UniversalTransition } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 
 echarts.use([
@@ -28,17 +31,23 @@ echarts.use([
   GridComponent,
   VisualMapComponent,
   CalendarComponent,
+  GeoComponent,
   BarChart,
   LineChart,
   PieChart,
+  MapChart,
   TreemapChart,
   HeatmapChart,
   ScatterChart,
   GaugeChart,
   GraphChart,
   SankeyChart,
+  LabelLayout,
+  UniversalTransition,
   CanvasRenderer,
 ]);
+
+export { echarts };
 
 interface EChartProps {
   option: Record<string, unknown>;
@@ -52,16 +61,16 @@ export default function EChart({
   height = 320,
 }: EChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const chartRef = useRef<echarts.EChartsType | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) {
       return;
     }
 
-    const chart = echarts.init(containerRef.current);
-    chart.setOption(option, { notMerge: true });
+    chartRef.current = echarts.getInstanceByDom(containerRef.current) ?? echarts.init(containerRef.current);
 
-    const resizeChart = () => chart.resize();
+    const resizeChart = () => chartRef.current?.resize();
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => resizeChart())
@@ -73,8 +82,16 @@ export default function EChart({
     return () => {
       resizeObserver?.disconnect();
       window.removeEventListener('resize', resizeChart);
-      chart.dispose();
+      chartRef.current?.dispose();
+      chartRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    chartRef.current?.setOption(option, {
+      notMerge: true,
+      lazyUpdate: false,
+    });
   }, [option]);
 
   return (

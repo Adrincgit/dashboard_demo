@@ -12,6 +12,7 @@ import FinancialInsightsCanvas from '@/components/dashboard/views/FinancialInsig
 import InventoryMetricsCanvas from '@/components/dashboard/views/InventoryMetricsCanvas';
 import ContentPerformanceCanvas from '@/components/dashboard/views/ContentPerformanceCanvas';
 import OperationsMetricsCanvas from '@/components/dashboard/views/OperationsMetricsCanvas';
+import TerritorialIntelligenceCanvas from '@/components/dashboard/views/TerritorialIntelligenceCanvas';
 
 interface DashboardSuiteAppProps {
   currentDashboard: DashboardModuleKey;
@@ -34,6 +35,7 @@ const dashboardViewRegistry: Record<
   'inventory-metrics': InventoryMetricsCanvas,
   'content-performance': ContentPerformanceCanvas,
   'operations-metrics': OperationsMetricsCanvas,
+  'territorial-intelligence': TerritorialIntelligenceCanvas,
 };
 
 export default function DashboardSuiteApp({
