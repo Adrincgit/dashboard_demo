@@ -180,21 +180,21 @@ export default function OperationsMetricsCanvas({
   return (
     <div className="w-full space-y-4">
       <section className="dashboard-surface overflow-hidden">
-        <div className="border-b border-[var(--dashboard-border)] bg-[linear-gradient(135deg,#eff6ff_0%,#f8fafc_52%,#eef2ff_100%)] px-5 py-5 md:px-6">
+        <div className="border-b border-white/10 bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_56%,#0f766e_100%)] px-5 py-5 text-white md:px-6">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[rgba(59,130,246,0.14)] bg-[rgba(59,130,246,0.08)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2563eb]">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/16 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">
                 <Activity size={14} />
                 Command Center
               </div>
-              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-[var(--dashboard-text)]">
+              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-white">
                 {snapshot.title}
               </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--dashboard-text-soft)]">
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-white/80">
                 Una vista de war room mas limpia para light mode, con matrices horarias, red operativa y gauge de SLA.
               </p>
             </div>
-            <span className="rounded-full bg-[rgba(59,130,246,0.08)] px-3 py-1.5 text-xs font-semibold text-[#2563eb]">
+            <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80">
               {snapshot.accentLabel}
             </span>
           </div>

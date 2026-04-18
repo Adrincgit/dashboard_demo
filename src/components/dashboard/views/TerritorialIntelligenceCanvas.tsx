@@ -681,7 +681,7 @@ export default function TerritorialIntelligenceCanvas({
         </div>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <section className="grid gap-4 2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <article className="dashboard-surface p-5 md:p-6">
           <div className="mb-5">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
@@ -694,7 +694,11 @@ export default function TerritorialIntelligenceCanvas({
               Una lectura secundaria para detectar donde se concentra la presion territorial.
             </p>
           </div>
-          <EChart option={demandHeatmapOption} height={340} />
+          <div className="overflow-x-auto">
+            <div className="min-w-[680px] 2xl:min-w-0">
+              <EChart option={demandHeatmapOption} height={340} />
+            </div>
+          </div>
         </article>
 
         <article className="dashboard-surface p-5 md:p-6">
@@ -712,7 +716,7 @@ export default function TerritorialIntelligenceCanvas({
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto xl:block">
             <table className="min-w-full border-separate border-spacing-y-3">
               <thead>
                 <tr className="text-left text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
@@ -741,6 +745,51 @@ export default function TerritorialIntelligenceCanvas({
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="space-y-3 xl:hidden">
+            {leadingStates.slice(0, 5).map((state) => (
+              <div
+                key={state.name}
+                className="rounded-[22px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface-soft)] p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-[var(--dashboard-text)]">{state.name}</p>
+                    <p className="mt-1 text-sm text-[var(--dashboard-text-soft)]">{state.corridor}</p>
+                  </div>
+                  <span className="rounded-full bg-[rgba(21,94,239,0.08)] px-2.5 py-1 text-xs font-semibold text-[#155eef]">
+                    {metricDescriptor.formatter(state[activeMetric])}
+                  </span>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-[var(--dashboard-surface)] px-3 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-text-muted)]">
+                      Revenue
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-[var(--dashboard-text)]">
+                      {formatCompactCurrency(state.revenue)}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[var(--dashboard-surface)] px-3 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-text-muted)]">
+                      Growth
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-[var(--dashboard-positive)]">
+                      {state.growth}%
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[var(--dashboard-surface)] px-3 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-text-muted)]">
+                      Risk
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-[var(--dashboard-warning)]">
+                      {state.risk}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="mt-5 grid gap-3 md:grid-cols-2">

@@ -1,45 +1,335 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6rem 1.5rem 3rem;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.28), transparent 28%),
+    radial-gradient(circle at 80% 15%, rgba(14, 165, 233, 0.22), transparent 24%),
+    radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.12), transparent 36%),
+    linear-gradient(135deg, #07111f 0%, #0f172a 42%, #102b66 100%);
+}
 
-.sectionss {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100vw;
-    height: 100vh;
-/*     cursor: none; */
+.backdropGlow {
+  position: absolute;
+  inset: auto auto 10% -8%;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 999px;
+  background: rgba(96, 165, 250, 0.24);
+  filter: blur(80px);
+  opacity: 0.9;
+  z-index: -2;
+}
+
+.gridOverlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 70px 70px;
+  mask-image: radial-gradient(circle at center, black 48%, transparent 100%);
+  z-index: -1;
+}
+
+.shell {
+  width: min(1180px, 100%);
+}
+
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+}
+
+.copy,
+.visualPanel,
+.statusCard {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 15, 32, 0.72);
+  box-shadow: 0 24px 80px rgba(2, 6, 23, 0.4);
+  backdrop-filter: blur(20px);
+}
+
+.copy {
+  padding: clamp(1.75rem, 2.5vw, 2.75rem);
+  border-radius: 2rem;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #dbeafe;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.title {
+  margin: 1.25rem 0 0;
+  max-width: 14ch;
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+  color: #f8fafc;
+}
+
+.description {
+  max-width: 60ch;
+  margin: 1.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: rgba(226, 232, 240, 0.82);
+}
+
+.actions {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 1.25rem;
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.primaryAction strong,
+.secondaryAction strong {
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.primaryAction span,
+.secondaryAction span {
+  color: rgba(226, 232, 240, 0.72);
+  line-height: 1.5;
+}
+
+.primaryAction {
+  border: 1px solid rgba(147, 197, 253, 0.4);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(14, 165, 233, 0.16));
+}
+
+.secondaryAction {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.primaryAction:hover,
+.secondaryAction:hover {
+  transform: translateY(-2px);
+}
+
+.visualPanel {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 2rem;
+  overflow: hidden;
+}
+
+.visualPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(96, 165, 250, 0.25), transparent 20%),
+    radial-gradient(circle at 80% 85%, rgba(14, 165, 233, 0.16), transparent 22%);
+  pointer-events: none;
+}
+
+.codePanel,
+.orbitCard {
+  position: relative;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.codePanel {
+  padding: 1.25rem;
+}
+
+.codeLabel {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  background: rgba(147, 197, 253, 0.12);
+}
+
+.codeDigits {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.15rem;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.08em;
+  color: #f8fafc;
+}
+
+.codeDigits span:nth-child(2) {
+  color: #60a5fa;
+}
+
+.codeText {
+  margin: 1rem 0 0;
+  max-width: 32ch;
+  line-height: 1.6;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.orbitCard {
+  display: flex;
+  min-height: 280px;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbitRing,
+.orbitRingInner {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.orbitRing {
+  width: 240px;
+  height: 240px;
+  animation: spin 16s linear infinite;
+}
+
+.orbitRingInner {
+  width: 160px;
+  height: 160px;
+  border-style: dashed;
+  animation: spinReverse 12s linear infinite;
+}
+
+.orbitCore {
+  position: relative;
+  display: inline-flex;
+  width: 118px;
+  height: 118px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  color: #eff6ff;
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  box-shadow: 0 12px 42px rgba(37, 99, 235, 0.32);
+}
+
+.statusRow {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.statusCard {
+  padding: 1rem 1.1rem;
+  border-radius: 1.5rem;
+}
+
+.statusLabel {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(191, 219, 254, 0.72);
+}
+
+.statusValue {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 1.3rem;
+  color: #f8fafc;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
   }
 
-  
-  .rivecomp {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 100%;
+  .title {
+    max-width: 16ch;
+  }
+}
 
-    z-index: 2;
+@media (max-width: 720px) {
+  .section {
+    padding: 5rem 1rem 2rem;
   }
-  
-  .web {
-    display: block;
+
+  .actions,
+  .statusRow {
+    grid-template-columns: 1fr;
   }
-  
-  .movil {
-    display: none;
+
+  .codeDigits {
+    gap: 0.45rem;
   }
-  
-  @media (max-width: 768px) {
-    .section {
-      cursor: default;
-    }
-    .web {
-      display: none;
-    }
-    .movil {
-      display: block;
-    }
+
+  .orbitCard {
+    min-height: 220px;
   }
-  
+
+  .orbitRing {
+    width: 190px;
+    height: 190px;
+  }
+
+  .orbitRingInner {
+    width: 130px;
+    height: 130px;
+  }
+
+  .orbitCore {
+    width: 96px;
+    height: 96px;
+  }
+}

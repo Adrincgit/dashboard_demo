@@ -233,21 +233,21 @@ export default function ContentPerformanceCanvas({
   return (
     <div className="w-full space-y-4">
       <section className="dashboard-surface overflow-hidden">
-        <div className="border-b border-[var(--dashboard-border)] bg-[linear-gradient(135deg,#fdf2f8_0%,#eef2ff_54%,#fff7ed_100%)] px-5 py-5 md:px-6">
+        <div className="border-b border-white/10 bg-[linear-gradient(135deg,#7c3aed_0%,#315dff_52%,#0f172a_100%)] px-5 py-5 text-white md:px-6">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[rgba(139,92,246,0.14)] bg-[rgba(139,92,246,0.08)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8b5cf6]">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/16 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">
                 <MonitorPlay size={14} />
                 Sala Editorial
               </div>
-              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-[var(--dashboard-text)]">
+              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-white">
                 {snapshot.title}
               </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--dashboard-text-soft)]">
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-white/80">
                 Esta vista se mueve hacia un lenguaje de media room con calendario editorial, formatos y desempeno por plataforma.
               </p>
             </div>
-            <span className="rounded-full bg-[rgba(139,92,246,0.08)] px-3 py-1.5 text-xs font-semibold text-[#8b5cf6]">
+            <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80">
               {snapshot.accentLabel}
             </span>
           </div>
