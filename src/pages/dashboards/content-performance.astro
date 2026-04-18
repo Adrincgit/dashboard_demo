@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Content Performance | Enterprise Analytics Suite"
+  description="Content performance dashboard focused on platforms, top content and audience growth."
+>
+  <DashboardFoundationApp currentDashboard="content-performance" client:load />
+</DashboardLayout>

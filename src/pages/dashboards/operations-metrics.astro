@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Operations Metrics | Enterprise Analytics Suite"
+  description="Operations metrics dashboard focused on SLA, incidents and operational capacity."
+>
+  <DashboardFoundationApp currentDashboard="operations-metrics" client:load />
+</DashboardLayout>

@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Inventory Metrics | Enterprise Analytics Suite"
+  description="Inventory dashboard for stock control, movements and operational alerts."
+>
+  <DashboardFoundationApp currentDashboard="inventory-metrics" client:load />
+</DashboardLayout>

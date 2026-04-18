@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Financial Insights | Enterprise Analytics Suite"
+  description="Financial dashboard for cash flow, margin and budget health storytelling."
+>
+  <DashboardFoundationApp currentDashboard="financial-insights" client:load />
+</DashboardLayout>

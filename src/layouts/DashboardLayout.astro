@@ -38,30 +38,56 @@ const {
   }
 
   :root {
+    color-scheme: light;
+
+    --dashboard-bg: #eef4fc;
+    --dashboard-bg-2: #f9fbff;
+    --dashboard-glow-1: rgba(47, 107, 255, 0.12);
+    --dashboard-glow-2: rgba(29, 191, 133, 0.1);
+    --dashboard-surface: #ffffff;
+    --dashboard-surface-soft: #f5f8fe;
+    --dashboard-surface-strong: #f0f5ff;
+    --dashboard-border: rgba(147, 173, 211, 0.26);
+    --dashboard-border-strong: rgba(47, 107, 255, 0.34);
+    --dashboard-text: #253245;
+    --dashboard-text-soft: #6b7b93;
+    --dashboard-text-muted: #91a0b8;
+    --dashboard-accent: #2f6bff;
+    --dashboard-accent-2: #1dbf85;
+    --dashboard-accent-3: #7c5cff;
+    --dashboard-positive: #10b981;
+    --dashboard-warning: #f59e0b;
+    --dashboard-danger: #ef4444;
+    --dashboard-shadow: 0 14px 40px rgba(27, 55, 100, 0.08);
+    --dashboard-radius-xl: 26px;
+    --dashboard-radius-lg: 18px;
+    --dashboard-radius-md: 16px;
+    --dashboard-radius-sm: 12px;
+    --dashboard-shell-max: 1600px;
+  }
+
+  :root[data-dashboard-theme='dark'] {
     color-scheme: dark;
 
-    --dashboard-bg: #07111f;
-    --dashboard-bg-2: #0d1a2f;
-    --dashboard-surface: rgba(9, 21, 39, 0.78);
-    --dashboard-surface-strong: rgba(11, 27, 48, 0.92);
-    --dashboard-surface-soft: rgba(13, 30, 54, 0.7);
-    --dashboard-border: rgba(145, 176, 255, 0.16);
-    --dashboard-border-strong: rgba(118, 170, 255, 0.3);
-    --dashboard-text: #f3f7ff;
-    --dashboard-text-soft: #b4c3dd;
-    --dashboard-text-muted: #7384a3;
-    --dashboard-accent: #68a5ff;
-    --dashboard-accent-2: #39d0c7;
-    --dashboard-accent-3: #7f7cff;
-    --dashboard-positive: #39d98a;
-    --dashboard-warning: #ffbf69;
-    --dashboard-danger: #ff7f96;
-    --dashboard-shadow: 0 24px 80px rgba(2, 9, 20, 0.42);
-    --dashboard-radius-xl: 28px;
-    --dashboard-radius-lg: 22px;
-    --dashboard-radius-md: 18px;
-    --dashboard-radius-sm: 14px;
-    --dashboard-shell-max: 1600px;
+    --dashboard-bg: #091321;
+    --dashboard-bg-2: #0c1728;
+    --dashboard-glow-1: rgba(93, 148, 255, 0.16);
+    --dashboard-glow-2: rgba(40, 196, 143, 0.12);
+    --dashboard-surface: #101c2f;
+    --dashboard-surface-soft: #152238;
+    --dashboard-surface-strong: #0f1a2d;
+    --dashboard-border: rgba(122, 145, 182, 0.2);
+    --dashboard-border-strong: rgba(84, 134, 255, 0.36);
+    --dashboard-text: #edf3ff;
+    --dashboard-text-soft: #9fb0c9;
+    --dashboard-text-muted: #70839f;
+    --dashboard-accent: #5d94ff;
+    --dashboard-accent-2: #28c48f;
+    --dashboard-accent-3: #8a73ff;
+    --dashboard-positive: #22c58b;
+    --dashboard-warning: #f8b84e;
+    --dashboard-danger: #ff6f7f;
+    --dashboard-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
   }
 
   * {
@@ -71,8 +97,8 @@ const {
   html {
     min-height: 100%;
     background:
-      radial-gradient(circle at top left, rgba(92, 129, 255, 0.18), transparent 32%),
-      radial-gradient(circle at top right, rgba(57, 208, 199, 0.14), transparent 26%),
+      radial-gradient(circle at top left, var(--dashboard-glow-1), transparent 28%),
+      radial-gradient(circle at bottom right, var(--dashboard-glow-2), transparent 24%),
       linear-gradient(180deg, var(--dashboard-bg) 0%, var(--dashboard-bg-2) 100%);
     color: var(--dashboard-text);
     font-family: 'Inter', sans-serif;
@@ -84,9 +110,9 @@ const {
     color: var(--dashboard-text);
     font-family: 'Inter', sans-serif;
     background:
-      radial-gradient(circle at 0% 0%, rgba(104, 165, 255, 0.14), transparent 25%),
-      radial-gradient(circle at 100% 0%, rgba(57, 208, 199, 0.12), transparent 20%),
-      linear-gradient(180deg, rgba(5, 12, 24, 0.96) 0%, rgba(8, 18, 33, 0.98) 100%);
+      radial-gradient(circle at 0% 0%, var(--dashboard-glow-1), transparent 20%),
+      radial-gradient(circle at 100% 100%, var(--dashboard-glow-2), transparent 24%),
+      linear-gradient(180deg, var(--dashboard-bg) 0%, var(--dashboard-bg-2) 100%);
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -111,18 +137,14 @@ const {
   .dashboard-surface {
     border: 1px solid var(--dashboard-border);
     border-radius: var(--dashboard-radius-lg);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
-      var(--dashboard-surface);
+    background: var(--dashboard-surface);
     box-shadow: var(--dashboard-shadow);
-    backdrop-filter: blur(18px);
   }
 
   .dashboard-surface-soft {
-    border: 1px solid rgba(145, 176, 255, 0.1);
+    border: 1px solid var(--dashboard-border);
     border-radius: var(--dashboard-radius-md);
     background: var(--dashboard-surface-soft);
-    backdrop-filter: blur(14px);
   }
 
   .dashboard-label {
@@ -145,9 +167,9 @@ const {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    border: 1px solid rgba(145, 176, 255, 0.16);
+    border: 1px solid var(--dashboard-border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--dashboard-surface);
     padding: 0.5rem 0.9rem;
     color: var(--dashboard-text-soft);
     font-size: 0.82rem;
@@ -155,9 +177,9 @@ const {
   }
 
   .dashboard-chip[data-active='true'] {
-    border-color: rgba(104, 165, 255, 0.34);
-    background: rgba(104, 165, 255, 0.14);
-    color: var(--dashboard-text);
+    border-color: rgba(47, 107, 255, 0.34);
+    background: rgba(47, 107, 255, 0.08);
+    color: var(--dashboard-accent);
   }
 
   @view-transition {

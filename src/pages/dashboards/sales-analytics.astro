@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Sales Analytics | Enterprise Analytics Suite"
+  description="Sales analytics dashboard focused on pipeline, revenue and conversion quality."
+>
+  <DashboardFoundationApp currentDashboard="sales-analytics" client:load />
+</DashboardLayout>

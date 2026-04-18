@@ -1,0 +1,11 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardFoundationApp from '../../components/dashboard/shell/DashboardFoundationApp';
+---
+
+<DashboardLayout
+  title="Marketing Analytics | Enterprise Analytics Suite"
+  description="Marketing analytics dashboard focused on acquisition efficiency, channel mix and attributed performance."
+>
+  <DashboardFoundationApp currentDashboard="marketing-analytics" client:load />
+</DashboardLayout>
