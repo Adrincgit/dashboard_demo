@@ -1,5 +1,5 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title: string;
@@ -13,7 +13,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
@@ -21,7 +21,25 @@ const {
     <link rel="icon" type="image/svg+xml" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <ViewTransitions />
+    <script is:inline>
+      (() => {
+        const applyDashboardTheme = () => {
+          try {
+            const storedTheme = localStorage.getItem('dashboard-theme');
+            const nextTheme = storedTheme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-dashboard-theme', nextTheme);
+            document.documentElement.style.colorScheme = nextTheme;
+          } catch {
+            document.documentElement.setAttribute('data-dashboard-theme', 'light');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        };
+
+        applyDashboardTheme();
+        document.addEventListener('astro:after-swap', applyDashboardTheme);
+      })();
+    </script>
+    <ClientRouter />
   </head>
   <body class="dashboard-body">
     <slot />
@@ -180,45 +198,5 @@ const {
     border-color: rgba(47, 107, 255, 0.34);
     background: rgba(47, 107, 255, 0.08);
     color: var(--dashboard-accent);
-  }
-
-  @view-transition {
-    navigation: auto;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.35s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  ::view-transition-old(root) {
-    animation-name: dashboard-fade-out;
-  }
-
-  ::view-transition-new(root) {
-    animation-name: dashboard-fade-in;
-  }
-
-  @keyframes dashboard-fade-out {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
-  @keyframes dashboard-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 </style>

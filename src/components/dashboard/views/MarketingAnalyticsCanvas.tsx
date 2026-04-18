@@ -1,23 +1,12 @@
-import { Megaphone, Radar, Sparkles, Target, TrendingUp } from 'lucide-react';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { useEffect, useState } from 'react';
+import { Megaphone, Sparkles, Target, TrendingUp } from 'lucide-react';
 import type { DashboardSnapshot, FilterState } from '@/data/dashboard/dashboardSuite';
 import {
   formatCompactCurrency,
   formatMetricValue,
 } from '@/data/dashboard/dashboardSuite';
 import DashboardFilterGrid from '@/components/dashboard/shell/DashboardFilterGrid';
+import EChart from '@/components/dashboard/charts/EChart';
 
 interface MarketingAnalyticsCanvasProps {
   snapshot: DashboardSnapshot;
@@ -25,41 +14,90 @@ interface MarketingAnalyticsCanvasProps {
   onFilterChange: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void;
 }
 
-interface CampaignRow {
-  name: string;
-  owner: string;
-  spend: number;
-  revenue: number;
-  roas: number;
-  status: string;
+type DashboardTheme = 'light' | 'dark';
+
+function readDashboardTheme(): DashboardTheme {
+  if (typeof document === 'undefined') {
+    return 'light';
+  }
+
+  return document.documentElement.getAttribute('data-dashboard-theme') === 'dark'
+    ? 'dark'
+    : 'light';
 }
 
-const tooltipContentStyle = {
-  borderRadius: 18,
-  border: '1px solid var(--dashboard-border)',
-  background: 'var(--dashboard-surface)',
-  color: 'var(--dashboard-text)',
-  boxShadow: 'var(--dashboard-shadow)',
-};
-
-const chartTick = {
-  fill: 'var(--dashboard-text-muted)',
-  fontSize: 12,
-};
-
-function buildCampaignRows(snapshot: DashboardSnapshot): CampaignRow[] {
+function buildCampaignRows(snapshot: DashboardSnapshot) {
   return snapshot.performers.map((performer, index) => {
-    const spend = Math.round(performer.amount / (3.8 - index * 0.28));
+    const spend = Math.round(performer.amount / (4.1 - index * 0.32));
     const revenue = performer.amount;
+
     return {
       name: performer.name,
-      owner: ['Andrea Ruiz', 'Pablo Ramos', 'Sara Noel', 'Mia Costa', 'Luis Vega'][index] ?? 'Team',
+      owner:
+        ['Andrea Ruiz', 'Pablo Ramos', 'Sara Noel', 'Mia Costa', 'Luis Vega'][index] ??
+        'Equipo',
       spend,
       revenue,
       roas: Math.round((revenue / spend) * 10) / 10,
-      status: index < 2 ? 'Scaling' : index === 2 ? 'Stable' : 'Watching',
+      status: index < 2 ? 'Escalando' : index === 2 ? 'Estable' : 'Vigilando',
     };
   });
+}
+
+function buildHeatmapSeries() {
+  const channels = ['Busqueda', 'Social', 'Email', 'Partners', 'Organico'];
+  const rows = ['Desktop', 'Mobile', 'Tablet'];
+  const raw = [
+    [92, 76, 54, 43, 39],
+    [84, 91, 62, 48, 41],
+    [36, 42, 28, 18, 12],
+  ];
+
+  return {
+    channels,
+    rows,
+    data: raw.flatMap((line, rowIndex) =>
+      line.map((value, columnIndex) => [columnIndex, rowIndex, value]),
+    ),
+  };
+}
+
+function buildFunnelSankey(snapshot: DashboardSnapshot) {
+  const [impresiones, clicks, visitas, trials] = snapshot.funnel;
+
+  return {
+    nodes: [
+      { name: 'Impresiones' },
+      { name: 'Clicks' },
+      { name: 'Visitas' },
+      { name: 'Trials' },
+      { name: 'Pago' },
+      { name: 'Busqueda' },
+      { name: 'Social' },
+      { name: 'Email' },
+    ],
+    links: [
+      { source: 'Impresiones', target: 'Clicks', value: impresiones?.value ?? 0 },
+      { source: 'Clicks', target: 'Visitas', value: clicks?.value ?? 0 },
+      { source: 'Visitas', target: 'Trials', value: visitas?.value ?? 0 },
+      { source: 'Trials', target: 'Pago', value: trials?.value ?? 0 },
+      {
+        source: 'Busqueda',
+        target: 'Clicks',
+        value: Math.round((clicks?.value ?? 0) * 0.44),
+      },
+      {
+        source: 'Social',
+        target: 'Clicks',
+        value: Math.round((clicks?.value ?? 0) * 0.28),
+      },
+      {
+        source: 'Email',
+        target: 'Clicks',
+        value: Math.round((clicks?.value ?? 0) * 0.18),
+      },
+    ],
+  };
 }
 
 export default function MarketingAnalyticsCanvas({
@@ -67,329 +105,437 @@ export default function MarketingAnalyticsCanvas({
   filters,
   onFilterChange,
 }: MarketingAnalyticsCanvasProps) {
+  const [themeMode, setThemeMode] = useState<DashboardTheme>(readDashboardTheme);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setThemeMode(readDashboardTheme());
+    });
+
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-dashboard-theme'],
+    });
+
+    setThemeMode(readDashboardTheme());
+
+    return () => observer.disconnect();
+  }, []);
+
+  const isDark = themeMode === 'dark';
   const campaignRows = buildCampaignRows(snapshot);
-  const funnelData = snapshot.funnel.map((item, index) => ({
-    ...item,
-    dropOff:
-      index === 0
-        ? 0
-        : Math.max(
-            0,
-            Math.round(((snapshot.funnel[index - 1]?.value - item.value) / snapshot.funnel[index - 1]?.value) * 100),
-          ),
-  }));
-  const channelBars = snapshot.categories.map((item, index) => ({
-    label: item.label,
-    spend: Math.round((snapshot.metrics[0]?.value ?? 0) * (item.value / 100)),
-    revenue: Math.round(campaignRows[index]?.revenue ?? (snapshot.metrics[0]?.value ?? 0) * 1.7),
-    fill: item.fill,
-  }));
-  const heatmapRows = [
-    { label: 'North America', values: [92, 74, 61, 58] },
-    { label: 'LATAM', values: [64, 71, 46, 39] },
-    { label: 'Europe', values: [58, 63, 44, 34] },
-    { label: 'SMB', values: [74, 69, 53, 42] },
-  ].map((row, rowIndex) => ({
-    ...row,
-    values: row.values.map((value, columnIndex) =>
-      Math.min(98, Math.max(18, Math.round(value * (filters.range === '90D' ? 1.06 : 1) * (1 + rowIndex * 0.02 + columnIndex * 0.01)))),
-    ),
-  }));
+  const heatmap = buildHeatmapSeries();
+  const sankey = buildFunnelSankey(snapshot);
+
+  const axisColor = isDark ? '#94a3b8' : '#91a0b8';
+  const gridColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.14)';
+  const chartText = isDark ? '#e2e8f0' : '#253245';
+  const tooltipBackground = isDark ? '#0f172a' : '#ffffff';
+  const tooltipBorder = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.22)';
+
+  const shellClass = 'dashboard-surface overflow-hidden';
+  const panelClass = 'dashboard-surface p-5 md:p-6';
+  const metricCardClass = 'dashboard-surface-soft p-4';
+  const heroClass = 'border-b border-[var(--dashboard-border)] px-5 py-5 md:px-6';
+  const eyebrowClass =
+    'border border-[rgba(34,211,238,0.2)] bg-[rgba(34,211,238,0.1)] text-[#0ea5e9]';
+  const titleClass = 'text-[var(--dashboard-text)]';
+  const bodyTextClass = 'text-[var(--dashboard-text-soft)]';
+  const subtleTextClass = 'text-[var(--dashboard-text-muted)]';
+  const chipClass =
+    'rounded-full bg-[rgba(124,92,255,0.08)] px-3 py-1.5 text-xs font-semibold text-[#7c5cff]';
+  const rowBackgroundClass = 'bg-[var(--dashboard-surface-soft)] text-sm';
+  const rowTextClass = 'text-[var(--dashboard-text)]';
+  const rowSoftTextClass = 'text-[var(--dashboard-text-soft)]';
+  const sectionIconTone = 'text-[var(--dashboard-accent)]';
+
+  const trendOption = {
+    backgroundColor: 'transparent',
+    animation: false,
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: tooltipBackground,
+      borderColor: tooltipBorder,
+      textStyle: { color: chartText },
+    },
+    grid: { left: 36, right: 18, top: 24, bottom: 28 },
+    xAxis: {
+      type: 'category',
+      data: snapshot.trend.map((item) => item.label),
+      axisLine: { lineStyle: { color: gridColor } },
+      axisLabel: { color: axisColor },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { color: axisColor },
+      splitLine: { lineStyle: { color: gridColor } },
+    },
+    series: [
+      {
+        name: 'Revenue atribuido',
+        type: 'line',
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 8,
+        lineStyle: { width: 3, color: '#22d3ee' },
+        itemStyle: { color: '#22d3ee' },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(34,211,238,0.26)' },
+              { offset: 1, color: 'rgba(34,211,238,0.02)' },
+            ],
+          },
+        },
+        data: snapshot.trend.map((item) => item.revenue),
+      },
+      {
+        name: 'Referencia',
+        type: 'line',
+        smooth: true,
+        symbol: 'none',
+        lineStyle: { width: 2, color: '#a855f7' },
+        data: snapshot.trend.map((item) => item.target),
+      },
+    ],
+  };
+
+  const treemapOption = {
+    backgroundColor: 'transparent',
+    animation: false,
+    tooltip: {
+      formatter: '{b}: {c}',
+      backgroundColor: tooltipBackground,
+      borderColor: tooltipBorder,
+      textStyle: { color: chartText },
+    },
+    series: [
+      {
+        type: 'treemap',
+        roam: false,
+        breadcrumb: { show: false },
+        nodeClick: false,
+        label: { color: '#ffffff', fontWeight: 600 },
+        upperLabel: { show: false },
+        itemStyle: {
+          borderColor: isDark ? '#0f172a' : '#ffffff',
+          borderWidth: 4,
+          gapWidth: 4,
+        },
+        data: campaignRows.map((row, index) => ({
+          name: row.name,
+          value: row.revenue,
+          itemStyle: {
+            color:
+              ['#22d3ee', '#8b5cf6', '#f59e0b', '#ec4899', '#34d399'][index] ??
+              '#22d3ee',
+          },
+        })),
+      },
+    ],
+  };
+
+  const heatmapOption = {
+    backgroundColor: 'transparent',
+    animation: false,
+    tooltip: {
+      position: 'top',
+      backgroundColor: tooltipBackground,
+      borderColor: tooltipBorder,
+      textStyle: { color: chartText },
+    },
+    grid: { left: 76, right: 12, top: 18, bottom: 28 },
+    xAxis: {
+      type: 'category',
+      data: heatmap.channels,
+      splitArea: { show: true },
+      axisLabel: { color: axisColor },
+      axisLine: { lineStyle: { color: gridColor } },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'category',
+      data: heatmap.rows,
+      splitArea: { show: true },
+      axisLabel: { color: axisColor },
+      axisLine: { lineStyle: { color: gridColor } },
+      axisTick: { show: false },
+    },
+    visualMap: {
+      min: 0,
+      max: 100,
+      calculable: false,
+      orient: 'horizontal',
+      left: 'center',
+      bottom: 0,
+      textStyle: { color: axisColor },
+      inRange: {
+        color: ['#172554', '#3b0764', '#7c3aed', '#22d3ee', '#f59e0b'],
+      },
+    },
+    series: [
+      {
+        type: 'heatmap',
+        data: heatmap.data,
+        label: { show: true, color: '#ffffff', fontWeight: 700 },
+      },
+    ],
+  };
+
+  const sankeyOption = {
+    backgroundColor: 'transparent',
+    animation: false,
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: tooltipBackground,
+      borderColor: tooltipBorder,
+      textStyle: { color: chartText },
+    },
+    series: [
+      {
+        type: 'sankey',
+        left: 10,
+        right: 10,
+        top: 12,
+        bottom: 12,
+        emphasis: { focus: 'adjacency' },
+        lineStyle: {
+          color: 'gradient',
+          curveness: 0.55,
+          opacity: 0.5,
+        },
+        label: { color: chartText, fontWeight: 600 },
+        itemStyle: {
+          borderWidth: 0,
+          color: '#8b5cf6',
+        },
+        data: sankey.nodes,
+        links: sankey.links,
+      },
+    ],
+  };
 
   return (
     <div className="w-full space-y-4">
-      <section className="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
-        <article className="dashboard-surface overflow-hidden">
-          <div className="bg-[linear-gradient(160deg,#1f1647_0%,#5b21b6_56%,#7c3aed_100%)] p-5 text-white md:p-6">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/72">
-              <Sparkles size={14} />
-              Acquisition lab
-            </div>
-            <h2 className="text-3xl font-semibold tracking-[-0.05em]">{snapshot.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-white/80">{snapshot.subtitle}</p>
-
-            <div className="mt-6 space-y-3">
-              {snapshot.metrics.map((metric, index) => (
-                <div
-                  key={metric.label}
-                  className="rounded-[22px] border border-white/10 bg-white/10 px-4 py-4 backdrop-blur"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">
-                        {metric.label}
-                      </p>
-                      <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">
-                        {formatMetricValue(metric.value, metric.format)}
-                      </p>
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        metric.delta >= 0 ? 'bg-emerald-400/12 text-emerald-100' : 'bg-rose-400/12 text-rose-100'
-                      }`}
-                    >
-                      {metric.delta > 0 ? '+' : ''}
-                      {metric.delta}%
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-white/68">{metric.note}</p>
-                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/12">
-                    <div
-                      className="h-full rounded-full bg-[linear-gradient(90deg,#c084fc_0%,#f472b6_52%,#f59e0b_100%)]"
-                      style={{ width: `${Math.min(100, 58 + index * 10)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </article>
-
-        <article className="dashboard-surface overflow-hidden">
-          <div className="border-b border-[var(--dashboard-border)] px-5 py-5 md:px-6">
-            <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
-                  Channel command
-                </p>
-                <h3 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-[var(--dashboard-text)]">
-                  Attributed revenue vs media spend
-                </h3>
-                <p className="mt-2 max-w-3xl text-sm text-[var(--dashboard-text-soft)]">
-                  Esta vista gira alrededor de eficiencia por canal, saturacion creativa y retorno real del mix.
-                </p>
-              </div>
-              <span className="rounded-full bg-[rgba(124,58,237,0.08)] px-3 py-1.5 text-xs font-semibold text-[#7c3aed]">
-                {snapshot.accentLabel}
-              </span>
-            </div>
-          </div>
-
-          <div className="px-5 py-4 md:px-6">
-            <DashboardFilterGrid filters={filters} onFilterChange={onFilterChange} />
-          </div>
-
-          <div className="h-[360px] px-5 pb-5 md:px-6">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={channelBars} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="marketing-revenue-fill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#7c3aed" stopOpacity={0.22} />
-                    <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="var(--dashboard-border)" vertical={false} />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={chartTick} />
-                <YAxis axisLine={false} tickLine={false} tick={chartTick} width={56} />
-                <Tooltip contentStyle={tooltipContentStyle} />
-                <Bar dataKey="spend" radius={[10, 10, 0, 0]} fill="#f59e0b" barSize={26} isAnimationActive={false} />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#7c3aed"
-                  strokeWidth={3}
-                  fill="url(#marketing-revenue-fill)"
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
-      </section>
-
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <article className="dashboard-surface p-5 md:p-6">
-          <div className="mb-5 flex items-center justify-between gap-4">
+      <section className={shellClass}>
+        <div
+          className={heroClass}
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(34,211,238,0.1) 0%, rgba(47,107,255,0.08) 52%, rgba(124,92,255,0.08) 100%)',
+          }}
+        >
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
-                Funnel lens
-              </p>
-              <h3 className="mt-1 text-xl font-semibold tracking-[-0.03em] text-[var(--dashboard-text)]">
-                Acquisition drop-off by stage
-              </h3>
-            </div>
-            <Target size={18} className="text-[#7c3aed]" />
-          </div>
-
-          <div className="space-y-3">
-            {funnelData.map((item, index) => (
               <div
-                key={item.stage}
-                className="rounded-[22px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface-soft)] p-4"
+                className={`mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] ${eyebrowClass}`}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-semibold text-[var(--dashboard-text)]">{item.stage}</p>
-                    <p className="mt-1 text-sm text-[var(--dashboard-text-soft)]">
-                      {index === 0 ? 'Top of funnel volume' : `Drop-off ${item.dropOff}% from previous stage`}
-                    </p>
-                  </div>
-                  <span className="text-lg font-semibold text-[var(--dashboard-text)]">
-                    {new Intl.NumberFormat('en-US').format(item.value)}
-                  </span>
-                </div>
-                <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[var(--dashboard-surface)]">
-                  <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,#7c3aed_0%,#ec4899_54%,#f59e0b_100%)]"
-                    style={{ width: `${Math.min(100, Math.round((item.value / funnelData[0].value) * 100))}%` }}
-                  />
-                </div>
+                <Sparkles size={14} />
+                Acquisition Desk
               </div>
-            ))}
-          </div>
-        </article>
-
-        <article className="dashboard-surface p-5 md:p-6">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
-                Mix matrix
+              <h2 className={`text-3xl font-semibold tracking-[-0.05em] ${titleClass}`}>
+                {snapshot.title}
+              </h2>
+              <p className={`mt-3 max-w-3xl text-sm leading-6 ${bodyTextClass}`}>
+                Un tablero de adquisicion con otra composicion visual, sin romper la
+                coherencia del sistema en modo light o dark.
               </p>
-              <h3 className="mt-1 text-xl font-semibold tracking-[-0.03em] text-[var(--dashboard-text)]">
-                Channel quality heatmap
-              </h3>
             </div>
-            <Radar size={18} className="text-[#ec4899]" />
+            <span className={chipClass}>{snapshot.accentLabel}</span>
           </div>
+        </div>
 
-          <div className="space-y-3">
-            <div className="grid grid-cols-[130px_repeat(4,minmax(0,1fr))] gap-2">
-              <span />
-              {['Search', 'Social', 'Email', 'Partners'].map((channel) => (
-                <span
-                  key={channel}
-                  className="rounded-xl px-2 py-2 text-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dashboard-text-muted)]"
-                >
-                  {channel}
-                </span>
-              ))}
-            </div>
+        <div className="px-5 py-4 md:px-6">
+          <DashboardFilterGrid filters={filters} onFilterChange={onFilterChange} />
+        </div>
 
-            {heatmapRows.map((row) => (
-              <div key={row.label} className="grid grid-cols-[130px_repeat(4,minmax(0,1fr))] gap-2">
-                <div className="flex items-center text-sm font-medium text-[var(--dashboard-text)]">{row.label}</div>
-                {row.values.map((value, index) => (
-                  <div
-                    key={`${row.label}-${index}`}
-                    className="rounded-2xl border border-[rgba(124,58,237,0.08)] px-3 py-4 text-center"
-                    style={{
-                      background: `linear-gradient(135deg, rgba(124, 58, 237, ${0.16 + value / 220}), rgba(236, 72, 153, ${0.12 + value / 260}))`,
-                    }}
+        <div className="grid gap-4 px-5 pb-5 md:grid-cols-2 xl:grid-cols-4 md:px-6">
+          {snapshot.metrics.map((metric, index) => (
+            <article key={metric.label} className={metricCardClass}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${subtleTextClass}`}>
+                    {metric.label}
+                  </p>
+                  <p
+                    className={`mt-2 text-3xl font-semibold tracking-[-0.04em] ${titleClass}`}
                   >
-                    <p className="text-xl font-semibold tracking-[-0.04em] text-[var(--dashboard-text)]">
-                      {value}
-                    </p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.14em] text-[var(--dashboard-text-soft)]">
-                      score
-                    </p>
-                  </div>
+                    {formatMetricValue(metric.value, metric.format)}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    metric.delta >= 0
+                      ? isDark
+                        ? 'bg-emerald-500/10 text-emerald-300'
+                        : 'bg-[rgba(16,185,129,0.1)] text-[var(--dashboard-positive)]'
+                      : isDark
+                        ? 'bg-rose-500/10 text-rose-300'
+                        : 'bg-[rgba(239,68,68,0.1)] text-[var(--dashboard-danger)]'
+                  }`}
+                >
+                  {metric.delta > 0 ? '+' : ''}
+                  {metric.delta}%
+                </span>
+              </div>
+
+              <div className="mt-4 flex h-14 items-end gap-1.5">
+                {[10, 18, 15, 14, 13, 16, 24, 29, 25, 22, 18, 12].map((value, barIndex) => (
+                  <span
+                    key={`${metric.label}-${barIndex}`}
+                    className="w-full rounded-t-full"
+                    style={{
+                      height: `${value + index * 3}%`,
+                      opacity: 0.42 + barIndex * 0.04,
+                      background: 'rgba(47, 107, 255, 0.86)',
+                    }}
+                  />
                 ))}
               </div>
-            ))}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_340px]">
+        <article className={panelClass}>
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <div>
+              <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${subtleTextClass}`}>
+                Rendimiento temporal
+              </p>
+              <h3 className={`mt-1 text-xl font-semibold tracking-[-0.03em] ${titleClass}`}>
+                Revenue atribuido vs referencia
+              </h3>
+            </div>
+            <TrendingUp size={18} className={sectionIconTone} />
           </div>
+          <EChart option={trendOption} height={336} />
+        </article>
+
+        <article className={panelClass}>
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <div>
+              <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${subtleTextClass}`}>
+                Inversion por canal
+              </p>
+              <h3 className={`mt-1 text-xl font-semibold tracking-[-0.03em] ${titleClass}`}>
+                Treemap de campanas
+              </h3>
+            </div>
+            <Megaphone size={18} className="text-[var(--dashboard-accent-3)]" />
+          </div>
+          <EChart option={treemapOption} height={336} />
         </article>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.08fr)_320px]">
-        <article className="dashboard-surface p-5 md:p-6">
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <article className={panelClass}>
           <div className="mb-5 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
-                Campaign board
+              <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${subtleTextClass}`}>
+                Matriz de calidad
               </p>
-              <h3 className="mt-1 text-xl font-semibold tracking-[-0.03em] text-[var(--dashboard-text)]">
-                Performance table by campaign motion
+              <h3 className={`mt-1 text-xl font-semibold tracking-[-0.03em] ${titleClass}`}>
+                Heatmap por dispositivo y canal
               </h3>
             </div>
-            <Megaphone size={18} className="text-[#7c3aed]" />
+            <Target size={18} className="text-[var(--dashboard-accent-3)]" />
           </div>
+          <EChart option={heatmapOption} height={340} />
+        </article>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full border-separate border-spacing-y-3">
-              <thead>
-                <tr className="text-left text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
-                  <th className="px-3">Campaign</th>
-                  <th className="px-3">Owner</th>
-                  <th className="px-3">Spend</th>
-                  <th className="px-3">Revenue</th>
-                  <th className="px-3">ROAS</th>
-                  <th className="px-3">Status</th>
+        <article className={panelClass}>
+          <div className="mb-5">
+            <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${subtleTextClass}`}>
+              Flujo de conversion
+            </p>
+            <h3 className={`mt-1 text-xl font-semibold tracking-[-0.03em] ${titleClass}`}>
+              Sankey de adquisicion
+            </h3>
+          </div>
+          <EChart option={sankeyOption} height={340} />
+        </article>
+      </section>
+
+      <section className={panelClass}>
+        <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${subtleTextClass}`}>
+              Tabla operativa
+            </p>
+            <h3 className={`mt-1 text-xl font-semibold tracking-[-0.03em] ${titleClass}`}>
+              Campanas prioritarias
+            </h3>
+          </div>
+          <span
+            className="rounded-full bg-[rgba(47,107,255,0.08)] px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-accent)]"
+          >
+            {campaignRows.length} campanas rastreadas
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="min-w-full border-separate border-spacing-y-3">
+            <thead>
+              <tr className={`text-left text-xs font-semibold uppercase tracking-[0.18em] ${subtleTextClass}`}>
+                <th className="px-3">Campana</th>
+                <th className="px-3">Owner</th>
+                <th className="px-3">Inversion</th>
+                <th className="px-3">Revenue</th>
+                <th className="px-3">ROAS</th>
+                <th className="px-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {campaignRows.map((row) => (
+                <tr key={row.name} className={rowBackgroundClass}>
+                  <td className={`rounded-l-2xl px-3 py-4 font-semibold ${rowTextClass}`}>
+                    {row.name}
+                  </td>
+                  <td className={`px-3 py-4 ${rowSoftTextClass}`}>{row.owner}</td>
+                  <td className={`px-3 py-4 font-medium ${rowTextClass}`}>
+                    {formatCompactCurrency(row.spend)}
+                  </td>
+                  <td className={`px-3 py-4 font-medium ${rowTextClass}`}>
+                    {formatCompactCurrency(row.revenue)}
+                  </td>
+                  <td
+                    className={`px-3 py-4 font-semibold ${
+                      isDark ? 'text-cyan-300' : 'text-[var(--dashboard-accent)]'
+                    }`}
+                  >
+                    {row.roas}x
+                  </td>
+                  <td className="rounded-r-2xl px-3 py-4">
+                    <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      row.status === 'Escalando'
+                        ? 'bg-[rgba(16,185,129,0.1)] text-[var(--dashboard-positive)]'
+                        : row.status === 'Estable'
+                          ? 'bg-[rgba(59,130,246,0.1)] text-[var(--dashboard-accent)]'
+                          : 'bg-[rgba(245,158,11,0.12)] text-[var(--dashboard-warning)]'
+                    }`}
+                    >
+                      {row.status}
+                    </span>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {campaignRows.map((row) => (
-                  <tr key={row.name} className="bg-[var(--dashboard-surface-soft)] text-sm">
-                    <td className="rounded-l-2xl px-3 py-4 font-semibold text-[var(--dashboard-text)]">{row.name}</td>
-                    <td className="px-3 py-4 text-[var(--dashboard-text-soft)]">{row.owner}</td>
-                    <td className="px-3 py-4 font-medium text-[var(--dashboard-text)]">{formatCompactCurrency(row.spend)}</td>
-                    <td className="px-3 py-4 font-medium text-[var(--dashboard-text)]">{formatCompactCurrency(row.revenue)}</td>
-                    <td className="px-3 py-4 font-semibold text-[#7c3aed]">{row.roas}x</td>
-                    <td className="rounded-r-2xl px-3 py-4">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          row.status === 'Scaling'
-                            ? 'bg-emerald-500/10 text-emerald-600'
-                            : row.status === 'Stable'
-                              ? 'bg-sky-500/10 text-sky-600'
-                              : 'bg-amber-500/10 text-amber-600'
-                        }`}
-                      >
-                        {row.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </article>
-
-        <article className="dashboard-surface p-5 md:p-6">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--dashboard-text-muted)]">
-                Return split
-              </p>
-              <h3 className="mt-1 text-xl font-semibold tracking-[-0.03em] text-[var(--dashboard-text)]">
-                Share of attributed demand
-              </h3>
-            </div>
-            <TrendingUp size={18} className="text-[#f59e0b]" />
-          </div>
-
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={snapshot.categories}
-                  dataKey="value"
-                  nameKey="label"
-                  innerRadius={58}
-                  outerRadius={94}
-                  paddingAngle={2}
-                  isAnimationActive={false}
-                >
-                  {snapshot.categories.map((item) => (
-                    <Cell key={item.label} fill={item.fill} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={tooltipContentStyle} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="space-y-3">
-            {snapshot.categories.map((item) => (
-              <div key={item.label} className="flex items-center justify-between text-sm">
-                <span className="flex items-center gap-2 text-[var(--dashboard-text-soft)]">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.fill }} />
-                  {item.label}
-                </span>
-                <span className="font-semibold text-[var(--dashboard-text)]">{item.value}%</span>
-              </div>
-            ))}
-          </div>
-        </article>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

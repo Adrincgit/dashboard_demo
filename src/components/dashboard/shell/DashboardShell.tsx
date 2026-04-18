@@ -40,7 +40,15 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    if (typeof document === 'undefined') {
+      return 'light';
+    }
+
+    return document.documentElement.getAttribute('data-dashboard-theme') === 'dark'
+      ? 'dark'
+      : 'light';
+  });
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -74,7 +82,7 @@ export default function DashboardShell({
             <LayoutDashboard size={22} />
           </div>
           <div>
-            <h1 className="text-sm font-semibold uppercase tracking-[0.06em]">Dashboard Demos</h1>
+            <h1 className="text-sm font-semibold uppercase tracking-[0.06em]">Suite de Dashboards</h1>
             <p className="text-xs text-[var(--dashboard-text-soft)]">Portfolio suite by Adrinc</p>
           </div>
         </div>
@@ -154,7 +162,7 @@ export default function DashboardShell({
           <div className="relative z-10 flex h-full w-[296px] max-w-[88vw] flex-col border-r border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] shadow-[18px_0_40px_rgba(15,23,42,0.16)]">
             <div className="flex items-center justify-between border-b border-[var(--dashboard-border)] px-5 py-4">
               <div>
-                <p className="text-sm font-semibold text-[var(--dashboard-text)]">Dashboard Demos</p>
+                <p className="text-sm font-semibold text-[var(--dashboard-text)]">Suite de Dashboards</p>
                 <p className="text-xs text-[var(--dashboard-text-soft)]">Cambiar dashboard</p>
               </div>
               <button

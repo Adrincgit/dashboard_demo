@@ -34,6 +34,7 @@ import type { DashboardSnapshot, FilterState } from '@/data/dashboard/dashboardS
 import {
   formatCompactCurrency,
   formatMetricValue,
+  formatNumber,
   regionOptions,
   segmentOptions,
 } from '@/data/dashboard/dashboardSuite';
@@ -208,7 +209,7 @@ export default function ExecutiveOverviewCanvas({
               {
                 icon: BriefcaseBusiness,
                 label: 'Pipeline activo',
-                value: new Intl.NumberFormat('en-US').format(totalPipeline),
+                value: formatNumber(totalPipeline),
               },
               {
                 icon: Target,

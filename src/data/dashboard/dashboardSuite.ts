@@ -164,7 +164,7 @@ const funnelPalette = ['#2f6bff', '#1dbf85', '#f59e0b', '#7c5cff', '#243b6b'];
 
 const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
   'executive-overview': {
-    title: 'Executive Overview',
+    title: 'Resumen Ejecutivo',
     subtitle:
       'Resumen general del rendimiento comercial con narrativa clara para decision ejecutiva.',
     bannerGradient: 'linear-gradient(90deg, #2f6bff 0%, #243b6b 100%)',
@@ -220,10 +220,10 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
       { name: 'Laura Torres', amount: 253000, quota: 390000, initials: 'LT' },
     ],
     categories: [
-      { label: 'North America', value: 45, fill: '#2f6bff' },
+      { label: 'Norteamerica', value: 45, fill: '#2f6bff' },
       { label: 'LATAM', value: 25, fill: '#1dbf85' },
       { label: 'Europe', value: 18, fill: '#f59e0b' },
-      { label: 'Other', value: 12, fill: '#7c5cff' },
+      { label: 'Otros', value: 12, fill: '#7c5cff' },
     ],
     summary: {
       title: 'Resumen rapido',
@@ -281,7 +281,7 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
     },
   },
   'sales-analytics': {
-    title: 'Sales Analytics',
+    title: 'Analitica Comercial',
     subtitle: 'Lectura comercial enfocada en conversion, pipeline y productividad del equipo.',
     bannerGradient: 'linear-gradient(90deg, #315dff 0%, #1f2f63 100%)',
     accentTag: 'Performance comercial',
@@ -397,7 +397,7 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
     },
   },
   'marketing-analytics': {
-    title: 'Marketing Analytics',
+    title: 'Analitica de Marketing',
     subtitle: 'Lectura de adquisicion con foco en eficiencia, canal mix y retorno sobre inversion.',
     bannerGradient: 'linear-gradient(90deg, #7c3aed 0%, #312e81 100%)',
     accentTag: 'Acquisition lab',
@@ -452,11 +452,11 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
       { name: 'Partner Co-Marketing', amount: 132000, quota: 172000, initials: 'PC' },
     ],
     categories: [
-      { label: 'Search', value: 34, fill: '#7c3aed' },
+      { label: 'Busqueda', value: 34, fill: '#7c3aed' },
       { label: 'Social', value: 24, fill: '#ec4899' },
       { label: 'Email', value: 18, fill: '#f59e0b' },
       { label: 'Partners', value: 14, fill: '#06b6d4' },
-      { label: 'Organic', value: 10, fill: '#10b981' },
+      { label: 'Organico', value: 10, fill: '#10b981' },
     ],
     summary: {
       title: 'Resumen de crecimiento',
@@ -513,7 +513,7 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
     },
   },
   'financial-insights': {
-    title: 'Financial Insights',
+    title: 'Perspectiva Financiera',
     subtitle: 'Salud financiera con foco en cash flow, margen y eficiencia del gasto.',
     bannerGradient: 'linear-gradient(90deg, #0d8d68 0%, #0a5d55 100%)',
     accentTag: 'Salud financiera',
@@ -629,7 +629,7 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
     },
   },
   'inventory-metrics': {
-    title: 'Inventory Metrics',
+    title: 'Inteligencia de Inventario',
     subtitle: 'Estado operativo de stock, movimientos y alertas de disponibilidad.',
     bannerGradient: 'linear-gradient(90deg, #3056d6 0%, #19274f 100%)',
     accentTag: 'Control operativo',
@@ -748,7 +748,7 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
     },
   },
   'content-performance': {
-    title: 'Content Performance',
+    title: 'Rendimiento de Contenido',
     subtitle: 'Performance editorial y crecimiento de audiencia en una vista tipo media room.',
     bannerGradient: 'linear-gradient(90deg, #ef4444 0%, #8b5cf6 100%)',
     accentTag: 'Media room',
@@ -864,7 +864,7 @@ const dashboardDefinitions: Record<DashboardModuleKey, DashboardDefinition> = {
     },
   },
   'operations-metrics': {
-    title: 'Operations Metrics',
+    title: 'Centro de Operaciones',
     subtitle: 'Centro de mando para SLA, incidentes y capacidad operativa por region.',
     bannerGradient: 'linear-gradient(90deg, #0f172a 0%, #1d4ed8 100%)',
     accentTag: 'Command center',
@@ -989,7 +989,7 @@ const regionModifiers: Record<RegionKey, { scale: number; delta: number; subtitl
   'north-america': {
     scale: 1.12,
     delta: 1.8,
-    subtitle: 'North America concentra el mejor ritmo y la mayor densidad de actividad.',
+    subtitle: 'Norteamerica concentra el mejor ritmo y la mayor densidad de actividad.',
   },
   latam: {
     scale: 0.84,
@@ -1025,7 +1025,7 @@ export const rangeOptions: FilterOption<RangeKey>[] = [
 
 export const regionOptions: FilterOption<RegionKey>[] = [
   { label: 'Global', value: 'global' },
-  { label: 'North America', value: 'north-america' },
+  { label: 'Norteamerica', value: 'north-america' },
   { label: 'LATAM', value: 'latam' },
   { label: 'Europe', value: 'europe' },
 ];
@@ -1046,47 +1046,47 @@ export const industryOptions: FilterOption<IndustryKey>[] = [
 
 export const dashboardModules: DashboardNavGroup[] = [
   {
-    group: 'Dashboard Demos',
+    group: 'Demos disponibles',
     items: [
       {
         key: 'executive-overview',
-        label: 'Executive Overview',
+        label: 'Resumen Ejecutivo',
         description: 'Resumen ejecutivo y performance general',
         href: '/',
       },
       {
         key: 'sales-analytics',
-        label: 'Sales Analytics',
+        label: 'Analitica Comercial',
         description: 'Metricas comerciales, pipeline y conversion',
         href: '/dashboards/sales-analytics',
       },
       {
         key: 'marketing-analytics',
-        label: 'Marketing Analytics',
+        label: 'Analitica de Marketing',
         description: 'Adquisicion, eficiencia y performance por canal',
         href: '/dashboards/marketing-analytics',
       },
       {
         key: 'financial-insights',
-        label: 'Financial Insights',
+        label: 'Perspectiva Financiera',
         description: 'Balance, cash flow y salud financiera',
         href: '/dashboards/financial-insights',
       },
       {
         key: 'inventory-metrics',
-        label: 'Inventory Metrics',
+        label: 'Inteligencia de Inventario',
         description: 'Stock, movimientos y alertas operativas',
         href: '/dashboards/inventory-metrics',
       },
       {
         key: 'content-performance',
-        label: 'Content Performance',
+        label: 'Rendimiento de Contenido',
         description: 'Audiencia, plataformas y publishing performance',
         href: '/dashboards/content-performance',
       },
       {
         key: 'operations-metrics',
-        label: 'Operations Metrics',
+        label: 'Centro de Operaciones',
         description: 'SLA, incidentes y capacidad operativa',
         href: '/dashboards/operations-metrics',
       },
@@ -1099,7 +1099,42 @@ const roundTo = (value: number, decimals = 1) => {
   return Math.round(value * multiplier) / multiplier;
 };
 
-const formatNumber = (value: number) => new Intl.NumberFormat('en-US').format(roundTo(value));
+const formatGroupedNumber = (value: number) => {
+  const sign = value < 0 ? '-' : '';
+  const absolute = Math.abs(value);
+  const [integerPart, decimalPart] = absolute.toString().split('.');
+  const grouped = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${sign}${decimalPart ? `${grouped}.${decimalPart}` : grouped}`;
+};
+
+export const formatNumber = (value: number) => formatGroupedNumber(roundTo(value));
+
+const trimTrailingZero = (value: string) => value.replace(/\.0$/, '');
+
+const formatCompactValue = (value: number) => {
+  const absolute = Math.abs(value);
+
+  if (absolute >= 1_000_000_000) {
+    return `${trimTrailingZero(roundTo(value / 1_000_000_000, 1).toFixed(1))}B`;
+  }
+
+  if (absolute >= 1_000_000) {
+    return `${trimTrailingZero(roundTo(value / 1_000_000, 1).toFixed(1))}M`;
+  }
+
+  if (absolute >= 1_000) {
+    return `${trimTrailingZero(roundTo(value / 1_000, 1).toFixed(1))}K`;
+  }
+
+  return formatNumber(value);
+};
+
+const formatCurrencyValue = (value: number) => {
+  const rounded = roundTo(value, Math.abs(value) >= 1000 ? 0 : 1);
+  const decimals = Math.abs(value) >= 1000 ? 0 : 1;
+  const fixed = rounded.toFixed(decimals);
+  return `$${formatGroupedNumber(Number(fixed))}`;
+};
 
 const calculateWinRate = (funnel: FunnelPoint[]) => {
   const total = funnel[0]?.value ?? 0;
@@ -1109,11 +1144,7 @@ const calculateWinRate = (funnel: FunnelPoint[]) => {
 
 export const formatMetricValue = (value: number, format: KpiMetric['format']) => {
   if (format === 'currency') {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: value >= 1000 ? 0 : 1,
-    }).format(value);
+    return formatCurrencyValue(value);
   }
 
   if (format === 'percent') {
@@ -1123,13 +1154,7 @@ export const formatMetricValue = (value: number, format: KpiMetric['format']) =>
   return formatNumber(value);
 };
 
-export const formatCompactCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(value);
+export const formatCompactCurrency = (value: number) => `$${formatCompactValue(value)}`;
 
 export const buildDashboardSnapshot = (
   dashboard: DashboardModuleKey,

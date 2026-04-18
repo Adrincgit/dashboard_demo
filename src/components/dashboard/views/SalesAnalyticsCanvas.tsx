@@ -24,7 +24,11 @@ import {
   YAxis,
 } from 'recharts';
 import type { DashboardSnapshot, FilterState } from '@/data/dashboard/dashboardSuite';
-import { formatCompactCurrency, formatMetricValue } from '@/data/dashboard/dashboardSuite';
+import {
+  formatCompactCurrency,
+  formatMetricValue,
+  formatNumber,
+} from '@/data/dashboard/dashboardSuite';
 import DashboardFilterGrid from '@/components/dashboard/shell/DashboardFilterGrid';
 
 interface SalesAnalyticsCanvasProps {
@@ -68,8 +72,6 @@ const roundTo = (value: number, decimals = 1) => {
   return Math.round(value * multiplier) / multiplier;
 };
 
-const formatPlainNumber = (value: number) => new Intl.NumberFormat('en-US').format(Math.round(value));
-
 function buildSalesCanvasData(snapshot: DashboardSnapshot, filters: FilterState): SalesCanvasData {
   const revenueMetric = snapshot.metrics[0];
   const sqlMetric = snapshot.metrics[1];
@@ -112,7 +114,7 @@ function buildSalesCanvasData(snapshot: DashboardSnapshot, filters: FilterState)
     },
     {
       label: 'New wins',
-      value: formatPlainNumber(stageHealth[stageHealth.length - 1]?.value ?? 0),
+      value: formatNumber(stageHealth[stageHealth.length - 1]?.value ?? 0),
       note: 'Deals cerrados en el periodo',
     },
     {
@@ -505,8 +507,8 @@ export default function SalesAnalyticsCanvas({
                       {stage.stalled} deals stalled | target {stage.target}
                     </p>
                   </div>
-                  <p className="text-lg font-semibold text-[var(--dashboard-text)]">
-                    {formatPlainNumber(stage.value)}
+                    <p className="text-lg font-semibold text-[var(--dashboard-text)]">
+                    {formatNumber(stage.value)}
                   </p>
                 </div>
                 <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[var(--dashboard-surface)]">
